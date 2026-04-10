@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Data files (too large for git)
+data/raw_midi/
+data/processed/*.npy
+data/train_test_split/*.npy
+
+# Model checkpoints (large binary files)
+outputs/*.pt
+
+# Environment
+.env
+.venv/
+env/
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary PDF extraction files
+pdf_page_*.txt

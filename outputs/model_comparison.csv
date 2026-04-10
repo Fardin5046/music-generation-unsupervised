@@ -1,0 +1,5 @@
+Model,Pitch_Histogram_Similarity,Rhythm_Diversity,Repetition_Ratio,Num_Notes,Unique_Pitches
+Random,1.6960,0.0160,0.0328,125,45
+Markov,1.4800,0.0600,0.1915,50,17
+Autoencoder,1.6693,0.0156,0.0000,128,128
+VAE,2.0000,0.5000,0.0000,2,2
