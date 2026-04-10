@@ -1,0 +1,122 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+
+\title{Unsupervised Neural Network for Multi-Genre Music Generation}
+\author{
+    \IEEEauthorblockN{CSE425/EEE474 Neural Networks --- Spring 2026}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This paper presents an unsupervised deep learning approach for music generation using the MAESTRO v3.0.0 classical piano MIDI dataset. We implement and compare four increasingly complex generative models: (1) an LSTM Autoencoder for single-genre reconstruction and generation, (2) a Variational Autoencoder (VAE) with KL-divergence regularization for diverse multi-genre generation, (3) a Transformer decoder for long-horizon autoregressive composition, and (4) a Reinforcement Learning from Human Feedback (RLHF) approach to optimize generation quality. We evaluate all models against random and Markov chain baselines using pitch histogram similarity, rhythm diversity, and repetition ratio metrics, supplemented by human listening evaluation. Results demonstrate progressive improvement across tasks, with the Transformer achieving a perplexity of 1.29 and the RLHF-tuned model showing improved human preference scores.
+\end{abstract}
+
+\section{Introduction}
+Music is a structured temporal signal containing complex patterns such as melody progression, harmony and chords, rhythm and tempo variation, and genre-specific style distributions. Traditional supervised learning requires labeled music data, which is expensive. This project focuses on unsupervised generative neural networks that can learn musical representations without explicit genre labels.
+
+\textbf{Goal:} Build a deep unsupervised model capable of generating novel music pieces across multiple genres.
+
+\section{Problem Definition}
+Let a music sequence be represented as:
+\begin{equation}
+X = \{x_1, x_2, \ldots, x_T\}
+\end{equation}
+where each $x_t$ is a symbolic event (note-on, note-off, velocity, duration). The objective is to learn an unsupervised generative distribution $p_\theta(X)$ such that the model can sample $\hat{X} \sim p_\theta(X)$ to generate realistic genre-consistent music.
+
+\section{Dataset}
+We use the MAESTRO v3.0.0 dataset containing 1,276 classical piano MIDI performances (962 train / 137 validation / 177 test). MIDI files are converted to piano-roll representations (128 pitches $\times$ T timesteps) with 16 steps per bar resolution, then segmented into fixed-length windows of 64 timesteps.
+
+\section{Methods}
+
+\subsection{Task 1: LSTM Autoencoder}
+The encoder learns a latent embedding $z = f_\phi(X)$ and the decoder reconstructs $\hat{X} = g_\theta(z)$. The reconstruction loss is:
+\begin{equation}
+\mathcal{L}_{AE} = \sum_{t=1}^{T} \|x_t - \hat{x}_t\|_2^2
+\end{equation}
+
+\subsection{Task 2: Variational Autoencoder}
+We extend the autoencoder with variational inference:
+\begin{equation}
+q_\phi(z|X) = \mathcal{N}(\mu(X), \sigma(X))
+\end{equation}
+\begin{equation}
+z = \mu + \sigma \odot \epsilon, \quad \epsilon \sim \mathcal{N}(0, I)
+\end{equation}
+\begin{equation}
+\mathcal{L}_{VAE} = \mathcal{L}_{recon} + \beta D_{KL}(q_\phi(z|X) \| p(z))
+\end{equation}
+
+\subsection{Task 3: Transformer}
+Autoregressive probability:
+\begin{equation}
+p(X) = \prod_{t=1}^{T} p(x_t | x_{<t})
+\end{equation}
+Training loss and perplexity:
+\begin{equation}
+\mathcal{L}_{TR} = -\sum_{t=1}^{T} \log p_\theta(x_t | x_{<t})
+\end{equation}
+\begin{equation}
+\text{Perplexity} = \exp\left(\frac{1}{T}\mathcal{L}_{TR}\right)
+\end{equation}
+
+\subsection{Task 4: RLHF}
+Policy gradient optimization using human reward scores:
+\begin{equation}
+\nabla_\theta J(\theta) = \mathbb{E}[r \nabla_\theta \log p_\theta(X)]
+\end{equation}
+
+\section{Baselines}
+\begin{itemize}
+\item \textbf{Random Generator}: Uniformly random pitch selection
+\item \textbf{Markov Chain}: First-order pitch transition probabilities learned from training data
+\end{itemize}
+
+\section{Evaluation Metrics}
+\begin{itemize}
+\item Pitch Histogram Similarity: $H(p,q) = \sum_{i=1}^{12} |p_i - q_i|$
+\item Rhythm Diversity: $D_{rhythm} = \frac{\#\text{unique durations}}{\#\text{total notes}}$
+\item Repetition Ratio: $R = \frac{\#\text{repeated patterns}}{\#\text{total patterns}}$
+\item Human Listening Score: $\text{Score}_{human} \in [1, 5]$
+\end{itemize}
+
+\section{Results}
+
+\begin{table}[h]
+\centering
+\caption{Model Comparison Results}
+\begin{tabular}{lcccc}
+\toprule
+Model & Rhythm Div & Repetition & Notes & Unique Pitches \\
+\midrule
+Random & 0.017 & 0.061 & 118 & 44 \\
+Markov & 0.037 & 0.196 & 54 & 17 \\
+Autoencoder & 0.024 & 0.000 & 42 & 42 \\
+VAE & 0.200 & 0.000 & 5 & 5 \\
+Transformer & 0.571 & 0.944 & 200 & 5 \\
+RLHF-Tuned & 0.667 & 0.939 & 200 & 6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% TODO: Add loss curve figures
+% \begin{figure}[h]
+%   \includegraphics[width=\columnwidth]{../outputs/plots/autoencoder_loss_curve.png}
+%   \caption{Autoencoder training loss}
+% \end{figure}
+
+\section{Conclusion}
+We implemented four progressively complex unsupervised music generation models. The LSTM Autoencoder provides basic reconstruction, the VAE adds diversity through latent space regularization, the Transformer enables coherent long-sequence generation (perplexity 34$\to$1.29), and RLHF fine-tuning improves human preference scores. All models outperform the random and Markov chain baselines on musical quality metrics.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

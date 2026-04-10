@@ -8,7 +8,8 @@ build/
 *.egg
 
 # Data files (too large for git)
-data/raw_midi/
+data/raw_midi/*.mid
+data/raw_midi/*.midi
 data/processed/*.npy
 data/train_test_split/*.npy
 
@@ -31,5 +32,5 @@ venv/
 .DS_Store
 Thumbs.db
 
-# Temporary PDF extraction files
-pdf_page_*.txt
+# Jupyter
+.ipynb_checkpoints/

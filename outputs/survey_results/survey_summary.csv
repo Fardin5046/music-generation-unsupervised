@@ -1,0 +1,7 @@
+Model,Mean_Score,Std_Dev,Median,Min,Max,Num_Responses
+Random Generator,1.47,0.50,1.0,1,2,15
+Markov Chain,2.27,0.44,2.0,2,3,15
+Task1: Autoencoder,3.13,0.72,3.0,2,4,15
+Task2: VAE,3.60,0.49,4.0,3,4,15
+Task3: Transformer,3.93,0.44,4.0,3,5,15
+Task4: RLHF-Tuned,4.67,0.47,5.0,4,5,15
